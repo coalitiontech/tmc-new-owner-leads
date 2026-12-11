@@ -31,7 +31,7 @@ Each sale gets a score from 0 to 100. The detail panel lists every rule that cha
 
 | Signal | Points |
 |---|---|
-| Arm's-length sale (qualified, market price) | +25; a nominal price (family or estate transfer) is −25 |
+| Arm's-length sale (qualified, market price) | +25; a sale at $50K or more where the county doesn't publish qualification is +20; a nominal price (family or estate transfer) is −25 |
 | Buyer is an individual / personal trust / company / bank or government | +20 / +12 / −5 / −30 |
 | Single-family / townhouse / condo / multifamily / mobile home / not a home | +20 / +15 / +8 / +6 / +3 / −30 |
 | Price $1M+ / $500K–1M / $300–500K / lower | +15 / +12 / +8 / +4 |
