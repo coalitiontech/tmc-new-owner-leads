@@ -8,7 +8,7 @@ jobs:
           cat > /tmp/p.py <<'PY'
           import json, urllib.request, urllib.parse
           def g(u, p=None):
-              if p: u += '?' + urllib.parse.urlencode(dict(p, f='json'))
+              if p is not None: u += '?' + urllib.parse.urlencode(dict(p, f='json'))
               try: return json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent':'Mozilla/5.0'}), timeout=60).read())
               except Exception as e: return {'ERR': str(e)}
           M='https://geoweb.martin.fl.us/arcgis/rest/services'
