@@ -173,7 +173,7 @@
     $('notices').innerHTML = notes.join('');
     $('footer').innerHTML =
       '<b>Sources.</b> ' + src.map((s) => `<a href="${esc(s.home)}" target="_blank" rel="noopener">${esc(s.name)}</a> - ${s.count != null ? s.count.toLocaleString() + ' sales' : ''}${s.from ? `, ${fmtDate(s.from)} to ${fmtDate(s.dataThrough)}` : ''}`).join(' &middot; ') +
-      '<br><b>Coverage.</b> Broward (Fort Lauderdale, Pompano Beach), Martin (Hobe Sound) and Indian River (Vero Beach) are listed but have no live public sales feed yet; see the README.' +
+      '<br><b>Coverage.</b> Martin (Hobe Sound) and Indian River (Vero Beach) have no live public sales feed yet; see the README. Broward and St. Lucie sources do not publish the owner\'s mailing address, so the property address is the contact address.' +
       '<br><b>Contact data.</b> Florida property records publish owner names, the property address and the owner\'s mailing address. They do not include phone numbers or email; use the skip-trace file to append them, and scrub numbers against the National and Florida Do Not Call lists before calling.' +
       '<br><b>Refresh.</b> Data refreshes automatically every morning. "Refresh now" pulls straight from the county servers in this browser.';
   }

@@ -12,6 +12,7 @@ Florida property sales are public record. County property appraisers publish eac
 |---|---|---|
 | Palm Beach | Boca Raton, Boynton Beach, Delray Beach, Wellington, West Palm Beach, Jupiter, Lake Worth, Greenacres, Palm Beach Gardens | Palm Beach County Property Appraiser sales layer, `gis.pbcgov.org` |
 | St. Lucie | Port St. Lucie | City of Port St. Lucie parcel layer with the county appraiser's sale fields (`services1.arcgis.com`). It has no mailing address or deed type. |
+| Broward | Fort Lauderdale, Pompano Beach | Broward County Property Appraiser public map service (`gisweb-adapters.bcpa.net`, `BCPA_EXTERNAL_*`). Sales are about 3 days behind recording. It has no mailing address or deed type. The service name carries a version suffix, so the fetcher finds the newest one on each run. |
 
 **Not covered yet: Martin (Hobe Sound) and Indian River (Vero Beach).** Their property appraiser GIS servers did not respond during setup. The only public alternative is the statewide Florida DOR parcel layer, but its newest sales are from June 2026, so it is too old for a 30-day lead list. Martin County's appraiser publishes a "Twelve Months of Sales" download, which could be added once it is reachable.
 
