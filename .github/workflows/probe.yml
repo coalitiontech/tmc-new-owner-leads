@@ -11,25 +11,21 @@ jobs:
               if p is not None: u += '?' + urllib.parse.urlencode(dict(p, f='json'))
               try: return json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent':'Mozilla/5.0'}), timeout=60).read())
               except Exception as e: return {'ERR': str(e)}
-          M='https://geoweb.martin.fl.us/arcgis/rest/services/Land_Records'
-          for svc in ['Sales','Parcel_Sales_test']:
-              d=g(M+'/'+svc+'/MapServer',{})
-              print('MARTIN', svc, d.get('ERR'), d.get('serviceDescription','')[:300], [(l['id'],l['name']) for l in d.get('layers',[])+d.get('tables',[])])
-              for l in (d.get('layers',[])+d.get('tables',[]))[:4]:
-                  ld=g(M+'/'+svc+'/MapServer/'+str(l['id']),{})
-                  fl=[(f['name'],f['type'][13:]) for f in ld.get('fields') or []]
-                  print('MARTIN', svc, l['id'], ld.get('maxRecordCount'), fl)
-                  dates=[n for n,t in fl if t=='Date']
-                  for dn in dates[:3]:
-                      st=g(M+'/'+svc+'/MapServer/'+str(l['id'])+'/query',{'where':'1=1','outStatistics':json.dumps([{'statisticType':'max','onStatisticField':dn,'outStatisticFieldName':'MX'},{'statisticType':'count','onStatisticField':dn,'outStatisticFieldName':'N'}])})
-                      print('MARTIN', svc, l['id'], dn, st)
-                  smp=g(M+'/'+svc+'/MapServer/'+str(l['id'])+'/query',{'where':'1=1','outFields':'*','returnGeometry':'false','resultRecordCount':2})
-                  print('MARTIN SAMPLE', svc, l['id'], json.dumps([x['attributes'] for x in smp.get('features',[])])[:1500], smp.get('ERR') or smp.get('error'))
-          IR='https://gisportal.ircgov.com/server3/rest/services/IRCPA/Parcels_MS/MapServer/0/query'
-          st=g(IR,{'where':'SALE_YEAR >= 2026','outStatistics':json.dumps([{'statisticType':'count','onStatisticField':'OBJECTID','outStatisticFieldName':'N'}]),'groupByFieldsForStatistics':'SALE_YEAR,SALE_MONTH,AD_CITY'})
-          print('IRC STATS', st.get('ERR') or st.get('error'), sorted([(a['attributes']['SALE_YEAR'],a['attributes']['SALE_MONTH'],a['attributes']['AD_CITY'],a['attributes']['N']) for a in st.get('features',[])], reverse=True)[:40])
-          smp=g(IR,{'where':"SALE_YEAR = 2026 AND SALE_MONTH >= 10",'outFields':'*','returnGeometry':'false','resultRecordCount':2})
-          print('IRC SAMPLE', json.dumps([x['attributes'] for x in smp.get('features',[])])[:2000])
-          print('IRC UPD', g(IR,{'where':'1=1','outStatistics':json.dumps([{'statisticType':'max','onStatisticField':'UPD_DATE','outStatisticFieldName':'MX'}])}))
+          R='https://geoweb.martin.fl.us/arcgis/rest/services'
+          root=g(R,{})
+          names=[x['name']+'/'+x['type'] for x in root.get('services',[])]
+          for fo in root.get('folders',[]):
+              names+=[x['name']+'/'+x['type'] for x in g(R+'/'+fo,{}).get('services',[])]
+          print('MARTIN ALL', names)
+          for n in names:
+              if any(k in n.lower() for k in ['parcel','property','owner','real_prop','taxroll','pa_']) and n.endswith('MapServer') or n.endswith('FeatureServer') and 'parcel' in n.lower():
+                  d=g(R+'/'+n,{})
+                  for l in (d.get('layers',[])+d.get('tables',[]))[:6]:
+                      ld=g(R+'/'+n+'/'+str(l['id']),{})
+                      print('MARTIN LAYER', n, l['id'], l['name'], [f['name'] for f in ld.get('fields') or []][:60])
+          S=R+'/Land_Records/Parcel_Sales_test/MapServer/0/query'
+          print('MARTIN RECENT', g(S,{'where':"RECORD_DATE1 >= DATE '2026-10-01'",'returnCountOnly':'true'}))
+          r=g(S,{'where':"RECORD_DATE1 >= DATE '2026-10-01'",'outStatistics':json.dumps([{'statisticType':'count','onStatisticField':'OBJECTID','outStatisticFieldName':'N'}]),'groupByFieldsForStatistics':'RECORD_DATE1'})
+          print('MARTIN DAYS', [(a['attributes']['RECORD_DATE1'],a['attributes']['N']) for a in r.get('features',[])][-40:], r.get('error'))
           PY
           python3 /tmp/p.py
