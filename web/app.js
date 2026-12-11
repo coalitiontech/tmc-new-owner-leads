@@ -25,8 +25,8 @@
   const COLS = [
     { k: 'grade', t: 'Grade', v: (l) => l.score, r: (l) => `<span class="grade g-${l.grade}" title="Score ${l.score}">${l.grade}</span>` },
     { k: 'score', t: 'Score', num: 1, v: (l) => l.score },
-    { k: 'saleDate', t: 'Sold', v: (l) => l.saleDate, r: (l) => fmtDate(l.saleDate) },
-    { k: 'owner1', t: 'New owner', v: (l) => l.owner1, r: (l) => `<span class="owner">${esc(L.titleCase(l.owner1))}</span>${l.owner2 ? ' <span class="muted">&amp; ' + esc(L.titleCase(l.owner2)) + '</span>' : ''}` },
+    { k: 'saleDate', t: 'Sold', v: (l) => l.saleDate, r: (l) => saleWhen(l) },
+    { k: 'owner1', t: 'New owner', v: (l) => l.owner1, r: (l) => `<span class="owner">${l.owner1 ? esc(L.titleCase(l.owner1)) : '<span class="muted">New homeowner</span>'}</span>${l.owner2 ? ' <span class="muted">&amp; ' + esc(L.titleCase(l.owner2)) + '</span>' : ''}` },
     { k: 'siteAddress', t: 'Property', v: (l) => l.siteAddress, r: (l) => esc(L.titleCase(l.siteAddress)) },
     { k: 'city', t: 'City', v: (l) => l.city },
     { k: 'propertyType', t: 'Type', v: (l) => l.propertyType },
@@ -38,6 +38,11 @@
     { k: 'county', t: 'Source', v: (l) => l.county, r: (l) => `<a href="${esc(l.recordUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(l.county)}</a>` },
   ];
 
+  function saleWhen(l) {
+    if (l.dateApprox === 'month') return new Date(l.saleDate + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+    return fmtDate(l.saleDate);
+  }
+
   function mailLine(l) {
     const m = l.mail || {};
     return [L.titleCase(m.line1), [m.city, m.state].filter(Boolean).join(', '), m.zip].filter(Boolean).join(' ').replace(/ ,/g, ',');
@@ -47,8 +52,8 @@
   const GROUPS = {
     grade: { el: 'f-grade', key: (l) => l.grade, order: ['A', 'B', 'C', 'D'], label: { A: 'A  (70+)', B: 'B  (50-69)', C: 'C  (30-49)', D: 'D  (non-leads)' }, def: ['A', 'B', 'C'] },
     city: { el: 'f-city', key: (l) => l.city, order: L.TARGET_CITIES.slice().sort() },
-    type: { el: 'f-type', key: (l) => l.propertyType, order: ['Single family', 'Townhouse', 'Condo', 'Multifamily', 'Mobile home', 'Vacant / Ag', 'Non-residential'], def: L.RESIDENTIAL },
-    owner: { el: 'f-owner', key: (l) => l.ownerType, order: ['Individual', 'Trust', 'Company', 'Bank / Gov', 'Unknown'], def: ['Individual', 'Trust', 'Company'] },
+    type: { el: 'f-type', key: (l) => l.propertyType, order: ['Single family', 'Townhouse', 'Condo', 'Multifamily', 'Mobile home', 'Unknown', 'Vacant / Ag', 'Non-residential'], def: L.RESIDENTIAL },
+    owner: { el: 'f-owner', key: (l) => l.ownerType, order: ['Individual', 'Trust', 'Company', 'Bank / Gov', 'Unknown'], def: ['Individual', 'Trust', 'Company', 'Unknown'] },
     occ: { el: 'f-occ', key: (l) => l.occupancy, order: ['Owner-occupied', 'Seasonal / out of state', 'Absentee (FL)', 'Unknown'] },
     status: { el: 'f-status', key: (l) => statusOf(l), order: STATUSES, def: STATUSES.filter((s) => s !== 'Do not contact') },
   };
@@ -173,7 +178,7 @@
     $('notices').innerHTML = notes.join('');
     $('footer').innerHTML =
       '<b>Sources.</b> ' + src.map((s) => `<a href="${esc(s.home)}" target="_blank" rel="noopener">${esc(s.name)}</a> - ${s.count != null ? s.count.toLocaleString() + ' sales' : ''}${s.from ? `, ${fmtDate(s.from)} to ${fmtDate(s.dataThrough)}` : ''}`).join(' &middot; ') +
-      '<br><b>Coverage.</b> Martin (Hobe Sound) and Indian River (Vero Beach) have no live public sales feed yet; see the README. Broward and St. Lucie sources do not publish the owner\'s mailing address, so the property address is the contact address.' +
+      '<br><b>Coverage.</b> Broward, St. Lucie and Martin do not publish the owner\'s mailing address, so the property address is the contact address. Martin does not publish the buyer\'s name. Indian River gives the sale month only and updates on the daily job, not with Refresh now.' +
       '<br><b>Contact data.</b> Florida property records publish owner names, the property address and the owner\'s mailing address. They do not include phone numbers or email; use the skip-trace file to append them, and scrub numbers against the National and Florida Do Not Call lists before calling.' +
       '<br><b>Refresh.</b> Data refreshes automatically every morning. "Refresh now" pulls straight from the county servers in this browser.';
   }
@@ -193,11 +198,11 @@
     const dl = (pairs) => '<dl>' + pairs.filter((p) => p[1] !== '' && p[1] != null).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('') + '</dl>';
     $('drawer').innerHTML = `
       <header><button class="x" data-close aria-label="Close">&times;</button>
-        <h2>${esc(L.titleCase(l.owner1))}</h2>
+        <h2>${esc(L.titleCase(l.owner1) || 'New homeowner')}</h2>
         <div>${esc(L.titleCase(l.siteAddress))}, ${esc(l.city)} &middot; Grade ${l.grade}, score ${l.score}</div></header>
       <section><h4>Pitch</h4><div class="pitch">${esc(l.pitch)}</div></section>
       <section><h4>Contact</h4>${dl([
-        ['Owner', esc(L.titleCase(l.owner1))],
+        ['Owner', l.owner1 ? esc(L.titleCase(l.owner1)) : '<span class="muted" style="font-weight:400">Not yet published by the county</span>'],
         ['Co-owner', esc(L.titleCase(l.owner2))],
         ['Buyer type', esc(l.ownerType)],
         ['Mailing address', esc(mailLine(l))],
@@ -208,7 +213,7 @@
         <select data-status>${STATUSES.map((s) => `<option${(st.s || 'New') === s ? ' selected' : ''}>${s}</option>`).join('')}</select>
         <textarea data-note placeholder="Notes (saved in this browser)">${esc(st.n || '')}</textarea></section>
       <section><h4>Sale</h4>${dl([
-        ['Sale date', fmtDate(l.saleDate)],
+        ['Sale date', saleWhen(l) + (l.dateApprox === 'month' ? ' (county publishes month only)' : '')],
         ['Price', money(l.price)],
         ['Deed', esc(l.deedLabel) + (l.deed ? ` (${esc(l.deed)})` : '')],
         ['Qualified sale', l.qualified == null ? '' : l.qualified ? 'Yes, arm\'s length' : 'No'],
@@ -238,7 +243,7 @@
     d.querySelector('[data-note]').onchange = (e) => { status[l.id] = { ...(status[l.id] || {}), n: e.target.value, t: Date.now() }; saveStatus(); };
     d.querySelector('[data-copy]').onclick = (e) => {
       const m = l.mail || {};
-      const label = `${L.titleCase(l.owner1)}\n${L.titleCase(m.line1)}\n${m.city}, ${m.state} ${m.zip}`;
+      const label = m.line1 ? `${L.titleCase(l.owner1) || 'New Homeowner'}\n${L.titleCase(m.line1)}\n${m.city}, ${m.state} ${m.zip}` : `${L.titleCase(l.owner1) || 'New Homeowner'}\n${L.titleCase(l.siteAddress)}\n${l.city}, FL ${l.zip || ''}`;
       navigator.clipboard.writeText(label).then(() => { e.target.textContent = 'Copied'; });
     };
   }
@@ -283,6 +288,12 @@
     const meta = { generatedAt: new Date().toISOString(), today, sources: [] };
     let leads = [];
     for (const s of L.SOURCES) {
+      const prev = (data.meta.sources || []).find((x) => x.id === s.id);
+      if (s.serverOnly) { // no CORS on this county's server: keep the daily job's rows
+        if (prev) meta.sources.push(prev);
+        leads = leads.concat(data.leads.filter((l) => l.source === s.id));
+        continue;
+      }
       btn.textContent = 'Pulling ' + s.county + '...';
       try {
         const res = await s.run();
@@ -290,7 +301,6 @@
         leads = leads.concat(win.rows);
         meta.sources.push({ id: s.id, county: s.county, name: s.name, home: s.home, cities: s.cities, status: 'ok', count: win.rows.length, from: win.from, dataThrough: res.dataThrough || win.to });
       } catch (e) {
-        const prev = (data.meta.sources || []).find((x) => x.id === s.id);
         meta.sources.push({ id: s.id, county: s.county, name: s.name, home: s.home, cities: s.cities, status: 'error', error: String(e.message || e), count: 0 });
         if (prev) leads = leads.concat(data.leads.filter((l) => l.source === s.id)); // keep the last good rows
       }

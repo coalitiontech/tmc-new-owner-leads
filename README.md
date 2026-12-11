@@ -14,7 +14,10 @@ Florida property sales are public record. County property appraisers publish eac
 | St. Lucie | Port St. Lucie | City of Port St. Lucie parcel layer with the county appraiser's sale fields (`services1.arcgis.com`). It has no mailing address or deed type. |
 | Broward | Fort Lauderdale, Pompano Beach | Broward County Property Appraiser public map service (`gisweb-adapters.bcpa.net`, `BCPA_EXTERNAL_*`). Sales are about 3 days behind recording. It has no mailing address or deed type. The service name carries a version suffix, so the fetcher finds the newest one on each run. |
 
-**Not covered yet: Martin (Hobe Sound) and Indian River (Vero Beach).** Their property appraiser GIS servers did not respond during setup. The only public alternative is the statewide Florida DOR parcel layer, but its newest sales are from June 2026, so it is too old for a 30-day lead list. Martin County's appraiser publishes a "Twelve Months of Sales" download, which could be added once it is reachable.
+| Martin | Hobe Sound | Martin County GIS recorded-sales layer (`Parcel_Sales_test`), joined to county address points by appraiser account number. It has no buyer name, property type or mailing address, so these leads are addressed to "the new homeowner". The layer name says "test", so it may be renamed. |
+| Indian River | Vero Beach | Indian River County Property Appraiser parcel layer (`gisportal.ircgov.com`). It has the owner, mailing address and last sale, but the sale is by month only. The server sends no CORS headers, so this county updates on the daily job and **Refresh now** keeps the last copy. |
+
+The Martin and Indian River servers block some non-US networks. GitHub's runners reach them without problems.
 
 See `lib/sources.js` for the exact endpoints. Every source sends CORS headers, so the same code also runs in the browser for **Refresh now**.
 
