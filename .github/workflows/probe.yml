@@ -1,0 +1,17 @@
+name: Probe county endpoints (temporary)
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          p() { echo "=== $1"; curl -sS -m 40 -A 'Mozilla/5.0' -H 'Origin: https://coalitiontech.github.io' -D /tmp/h "$1" | head -c 2500; echo; grep -i 'access-control-allow-origin\|^HTTP' /tmp/h; }
+          p 'https://geoweb.martin.fl.us/arcgis/rest/services?f=json'
+          p 'https://geoweb.martin.fl.us/arcgis/rest/services/Land_Records?f=json'
+          p 'https://geoweb.martin.fl.us/arcgis/rest/services/Land_Records/parcel_sales/MapServer?f=json'
+          p 'https://www.pa.martin.fl.us/'
+          p 'https://gisportal.ircgov.com/server3/rest/services/IRCPA?f=json'
+          p 'https://gisportal.ircgov.com/server3/rest/services/IRCPA/Parcels_MS/MapServer?f=json'
+          p 'https://gisportal.ircgov.com/server3/rest/services/IRCPA/Parcels_MS/MapServer/0?f=json'
+          p 'https://gis.ircgov.com/arcgis/rest/services?f=json'
+          p 'https://www.ircpa.org/'
