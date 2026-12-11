@@ -12,20 +12,24 @@ jobs:
               try: return json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent':'Mozilla/5.0'}), timeout=60).read())
               except Exception as e: return {'ERR': str(e)}
           R='https://geoweb.martin.fl.us/arcgis/rest/services'
-          root=g(R,{})
-          names=[x['name']+'/'+x['type'] for x in root.get('services',[])]
-          for fo in root.get('folders',[]):
-              names+=[x['name']+'/'+x['type'] for x in g(R+'/'+fo,{}).get('services',[])]
-          print('MARTIN ALL', names)
-          for n in names:
-              if any(k in n.lower() for k in ['parcel','property','owner','real_prop','taxroll','pa_']) and n.endswith('MapServer') or n.endswith('FeatureServer') and 'parcel' in n.lower():
-                  d=g(R+'/'+n,{})
-                  for l in (d.get('layers',[])+d.get('tables',[]))[:6]:
-                      ld=g(R+'/'+n+'/'+str(l['id']),{})
-                      print('MARTIN LAYER', n, l['id'], l['name'], [f['name'] for f in ld.get('fields') or []][:60])
+          gp=g(R+'/RealPropertyDownloads/GPServer',{})
+          print('MARTIN GP', json.dumps(gp)[:800])
+          for t in gp.get('tasks',[]):
+              print('MARTIN GPTASK', t, json.dumps(g(R+'/RealPropertyDownloads/GPServer/'+t,{}))[:2500])
+          ap=g(R+'/geocoding/address_points/MapServer',{})
+          print('MARTIN AP', [(l['id'],l['name']) for l in ap.get('layers',[])])
+          for l in ap.get('layers',[])[:3]:
+              print('MARTIN APF', l['id'], [f['name'] for f in g(R+'/geocoding/address_points/MapServer/'+str(l['id']),{}).get('fields') or []])
           S=R+'/Land_Records/Parcel_Sales_test/MapServer/0/query'
-          print('MARTIN RECENT', g(S,{'where':"RECORD_DATE1 >= DATE '2026-10-01'",'returnCountOnly':'true'}))
-          r=g(S,{'where':"RECORD_DATE1 >= DATE '2026-10-01'",'outStatistics':json.dumps([{'statisticType':'count','onStatisticField':'OBJECTID','outStatisticFieldName':'N'}]),'groupByFieldsForStatistics':'RECORD_DATE1'})
-          print('MARTIN DAYS', [(a['attributes']['RECORD_DATE1'],a['attributes']['N']) for a in r.get('features',[])][-40:], r.get('error'))
+          env=json.dumps({'xmin':-80.23,'ymin':27.02,'xmax':-80.10,'ymax':27.12,'spatialReference':{'wkid':4326}})
+          r=g(S,{'where':"RECORD_DATE1 >= DATE '2026-10-01'",'geometry':env,'geometryType':'esriGeometryEnvelope','inSR':4326,'spatialRel':'esriSpatialRelIntersects','outFields':'AIN,RECORD_DATE1,CONSIDERATION1','returnGeometry':'true','outSR':4326,'resultRecordCount':3})
+          print('MARTIN HOBE', len(r.get('features',[])), r.get('error'))
+          if r.get('features'):
+              f0=r['features'][0]
+              print('MARTIN F0', f0['attributes'])
+              for l in ap.get('layers',[])[:1]:
+                  q=g(R+'/geocoding/address_points/MapServer/'+str(l['id'])+'/query',{'geometry':json.dumps(dict(f0['geometry'],spatialReference={'wkid':4326})),'geometryType':'esriGeometryPolygon','inSR':4326,'spatialRel':'esriSpatialRelIntersects','outFields':'*','returnGeometry':'false'})
+                  print('MARTIN APQ', json.dumps(q.get('features',[])[:2])[:1500], q.get('error'))
+          print('MARTIN HOBECOUNT', g(S,{'where':"RECORD_DATE1 >= DATE '2026-10-01'",'geometry':env,'geometryType':'esriGeometryEnvelope','inSR':4326,'returnCountOnly':'true'}))
           PY
           python3 /tmp/p.py
