@@ -1,0 +1,13 @@
+{
+  "name": "tmc-new-owner-leads",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "New-homeowner lead dashboard for The Monitoring Center, built from Florida property-appraiser sale records.",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "fetch": "node scripts/fetch.mjs",
+    "build": "node scripts/build.mjs",
+    "all": "node scripts/fetch.mjs && node scripts/build.mjs"
+  }
+}

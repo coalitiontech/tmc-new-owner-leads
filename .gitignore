@@ -1,0 +1,6 @@
+# Lead data contains owner names and addresses: never commit it.
+data/
+dist/
+node_modules/
+.DS_Store
+.claude/

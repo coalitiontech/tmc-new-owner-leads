@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>New Owner Leads | The Monitoring Center</title>
+<link rel="icon" href="logo.png">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div class="top">
+  <img src="logo.png" alt="The Monitoring Center">
+  <div class="title">
+    <h1>New Owner Leads</h1>
+    <div class="sub">Recorded home sales from county property-appraiser records &middot; Palm Beach, Broward, St. Lucie, Martin, Indian River</div>
+  </div>
+  <div class="actions">
+    <div class="fresh" id="fresh"></div>
+    <button class="btn" id="refresh" title="Query every county source now from this browser">Refresh now</button>
+    <button class="btn navy" id="csv">Export CSV</button>
+    <button class="btn line" id="skip" title="Name + property + mailing address, formatted for a skip-trace upload">Skip-trace file</button>
+  </div>
+</div>
+
+<div class="strip" id="strip"></div>
+
+<div class="main">
+  <aside id="filters">
+    <h3>Search</h3>
+    <input type="text" id="q" placeholder="Owner, street, parcel">
+    <h3>Lead grade</h3>
+    <div id="f-grade"></div>
+    <h3>City</h3>
+    <div class="links"><a data-all="city">All</a><a data-none="city">None</a></div>
+    <div id="f-city"></div>
+    <h3>Property type</h3>
+    <div id="f-type"></div>
+    <h3>Buyer</h3>
+    <div id="f-owner"></div>
+    <h3>Occupancy</h3>
+    <div id="f-occ"></div>
+    <h3>Sale price</h3>
+    <div class="row2"><input type="number" id="pmin" placeholder="Min $" step="50000"><input type="number" id="pmax" placeholder="Max $" step="50000"></div>
+    <h3>Sale date</h3>
+    <div class="row2"><input type="date" id="dfrom"><input type="date" id="dto"></div>
+    <h3>Outreach status</h3>
+    <div id="f-status"></div>
+    <button class="btn line reset" id="reset">Reset filters</button>
+  </aside>
+
+  <div class="content">
+    <div id="notices"></div>
+    <div class="bar">
+      <div class="count" id="count"></div>
+      <div class="chart"><div class="lbl">Sales per day, current filter</div><svg id="chart" preserveAspectRatio="none"></svg><div class="chartx" id="chartx"></div></div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr id="head"></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <button class="btn line more" id="more" hidden>Show more</button>
+  </div>
+</div>
+
+<div class="footer" id="footer"></div>
+
+<div class="drawer" id="drawer" aria-hidden="true"></div>
+
+<script>/*__LIB__*/</script>
+<script>window.__DATA__ = /*__DATA__*/null;</script>
+<script>/*__APP__*/</script>
+</body>
+</html>
