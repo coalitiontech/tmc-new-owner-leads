@@ -173,6 +173,7 @@
     $('notices').innerHTML = notes.join('');
     $('footer').innerHTML =
       '<b>Sources.</b> ' + src.map((s) => `<a href="${esc(s.home)}" target="_blank" rel="noopener">${esc(s.name)}</a> - ${s.count != null ? s.count.toLocaleString() + ' sales' : ''}${s.from ? `, ${fmtDate(s.from)} to ${fmtDate(s.dataThrough)}` : ''}`).join(' &middot; ') +
+      '<br><b>Coverage.</b> Broward (Fort Lauderdale, Pompano Beach), Martin (Hobe Sound) and Indian River (Vero Beach) are listed but have no live public sales feed yet; see the README.' +
       '<br><b>Contact data.</b> Florida property records publish owner names, the property address and the owner\'s mailing address. They do not include phone numbers or email; use the skip-trace file to append them, and scrub numbers against the National and Florida Do Not Call lists before calling.' +
       '<br><b>Refresh.</b> Data refreshes automatically every morning. "Refresh now" pulls straight from the county servers in this browser.';
   }
@@ -263,6 +264,7 @@
   function splitName(l) {
     if (l.ownerType !== 'Individual') return ['', '', l.owner1];
     const p = String(l.owner1).replace(/&.*$/, '').trim().split(/\s+/);
+    if (l.nameOrder === 'first-last') return [L.titleCase(p.slice(0, -1).join(' ')), L.titleCase(p[p.length - 1]), ''];
     return [L.titleCase(p.slice(1).join(' ')), L.titleCase(p[0]), ''];
   }
   function exportSkip() {
